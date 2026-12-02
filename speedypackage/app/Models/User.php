@@ -21,6 +21,13 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    public const Roles = [
+        'customer' => 'Klant',
+        'depot' => 'Distributiemedewerker',
+        'courier' => 'Koerier',
+        'admin' => 'Beheerder',
+    ];
+
     protected $attributes = [
         'role' => 'customer',
         'is_active' => true,
@@ -58,5 +65,27 @@ class User extends Authenticatable implements MustVerifyEmail
             ->when($regionCode !== null, fn (Builder $roles): Builder => $roles->where('region_code', $regionCode));
 
         return $query->where(fn (Builder $users): Builder => $users->where($matches)->orWhereHas('roleGrants', $matches));
+    }
+
+    public function courierRegion(): ?Region
+    {
+        return $this->role === 'courier'
+            ? $this->region
+            : $this->roleGrants->firstWhere('role', 'courier')?->region;
+    }
+
+    public function registersForCustomer(bool $onBehalf): bool
+    {
+        return $this->hasRole('depot') && ($onBehalf || ! $this->hasRole('customer'));
+    }
+
+    public function dashboardRoute(): string
+    {
+        return match ($this->role) {
+            'depot' => 'distributie.index',
+            'courier' => 'koerier.index',
+            'admin' => 'beheer.index',
+            default => 'klant.index',
+        };
     }
 }

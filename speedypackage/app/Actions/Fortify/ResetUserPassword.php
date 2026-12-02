@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -20,14 +21,19 @@ class ResetUserPassword implements ResetsUserPasswords
         ])->validate();
 
         /** @var User $user */
+        $confirmEmail = $user->is_active && ! $user->hasVerifiedEmail();
         $user->forceFill([
             'password' => Hash::make($data['password']),
             'remember_token' => Str::random(60),
+            'email_verified_at' => $confirmEmail ? now() : $user->email_verified_at,
         ])->save();
 
         if (config('session.driver') === 'database') {
             DB::connection(config('session.connection'))->table(config('session.table'))
                 ->where('user_id', $user->id)->delete();
+        }
+        if ($confirmEmail) {
+            event(new Verified($user));
         }
     }
 }

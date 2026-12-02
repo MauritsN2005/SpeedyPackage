@@ -20,4 +20,9 @@ class ParcelEvent extends Model
     {
         return $this->belongsTo(ParcelStatus::class, 'stage');
     }
+
+    public function courier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'courier_id');
+    }
 }

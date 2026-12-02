@@ -3,16 +3,15 @@
 @section('content')
     <section class="home-hero">
         <div class="home-copy">
-            <p class="kicker">Verzenden en ontvangen</p>
             <h1>Je pakketten<br>op één plek<span class="hero-period">.</span></h1>
-            <p class="hero-description">Meld een nieuw pakket aan en volg de bezorging met Track & Trace.</p>
+            <p class="hero-description">Meld een nieuw pakket aan, print je verzendetiket en volg de bezorging met Track & Trace.</p>
             <div class="button-row">
                 <a class="button button-primary button-large" href="{{ route('pakket.create') }}">Pakket aanmelden</a>
                 <a class="button button-outline button-large" href="{{ route('dashboard') }}">Mijn zendingen</a>
             </div>
         </div>
         <div class="home-art">
-            <img src="{{ asset('images/speedypackage.webp') }}" width="940" height="940" alt="Illustratie van een SpeedyPackage-zending onderweg" fetchpriority="high">
+            <img src="{{ asset('images/speedypackage.webp') }}" width="940" height="940" alt="Zomerse illustratie van een pakket aan zee en een bezorgroute" fetchpriority="high">
         </div>
     </section>
     <section class="home-help" aria-label="Track & Trace">

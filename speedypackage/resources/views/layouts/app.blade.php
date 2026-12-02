@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="referrer" content="no-referrer">
     <title>@yield('title', 'SpeedyPackage')@hasSection('title') · SpeedyPackage @endif</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/speedypackage-logo.png') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -14,17 +14,32 @@
     <a class="skip-link" href="#inhoud">Direct naar inhoud</a>
     @php($account = auth()->user())
     @php($ready = $account && $account->hasVerifiedEmail() && $account->hasEnabledTwoFactorAuthentication())
-    @php($customerReady = $ready && $account->hasRole('customer'))
     <header class="site-header">
         <div class="header-inner">
-            <a class="brand" href="{{ $customerReady ? route('dashboard') : route('home') }}">
-                <span class="brand-mark" aria-hidden="true"><span></span></span>
+            <a class="brand" href="{{ $ready ? route('dashboard') : route('home') }}">
+                <span class="brand-mark" aria-hidden="true">
+                    <img src="{{ asset('images/speedypackage-logo.png') }}" width="600" height="388" alt="">
+                </span>
                 <span>Speedy<span>Package</span></span>
             </a>
-            @if ($customerReady)
+            @if ($ready)
                 <nav class="main-nav" aria-label="Hoofdmenu">
-                    <a href="{{ route('klant.index') }}" @if(request()->routeIs('klant.*')) aria-current="page" @endif>Mijn zendingen</a>
-                    <a href="{{ route('pakket.create') }}" @if(request()->routeIs('pakket.create')) aria-current="page" @endif>Pakket aanmelden</a>
+                    @if ($account->hasRole('customer'))
+                        <a href="{{ route('klant.index') }}" @if(request()->routeIs('klant.*')) aria-current="page" @endif>Mijn zendingen</a>
+                    @endif
+                    @if ($account->hasRole('depot'))
+                        <a href="{{ route('distributie.index') }}" @if(request()->routeIs('distributie.*')) aria-current="page" @endif>Distributie</a>
+                    @endif
+                    @if ($account->hasRole('customer', 'depot'))
+                        <a href="{{ route('pakket.create') }}" @if(request()->routeIs('pakket.create')) aria-current="page" @endif>Pakket aanmelden</a>
+                    @endif
+                    @if ($account->hasRole('courier'))
+                        <a href="{{ route('koerier.index') }}" @if(request()->routeIs('koerier.index')) aria-current="page" @endif>Bezorglijst</a>
+                        <a href="{{ route('koerier.verkeer') }}" @if(request()->routeIs('koerier.verkeer')) aria-current="page" @endif>Verkeer</a>
+                    @endif
+                    @if ($account->hasRole('admin'))
+                        <a href="{{ route('beheer.index') }}" @if(request()->routeIs('beheer.*')) aria-current="page" @endif>Gebruikers</a>
+                    @endif
                 </nav>
             @endif
             <div class="header-actions">
@@ -46,6 +61,9 @@
     <main id="inhoud" class="shell">
         @if (session('success'))
             <div class="notice notice-success" role="status">{{ session('success') }}</div>
+        @endif
+        @if (session('warning'))
+            <div class="notice notice-warning" role="status">{{ session('warning') }}</div>
         @endif
         @if ($errors->any())
             <div class="notice notice-error" role="alert">

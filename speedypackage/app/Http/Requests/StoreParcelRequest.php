@@ -24,6 +24,8 @@ class StoreParcelRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
+            'namens_klant' => ['sometimes', 'boolean'],
+            'sender_email' => [Rule::requiredIf($this->user()->registersForCustomer($this->boolean('namens_klant'))), 'nullable', 'email', 'max:254'],
             'recipient_email' => ['required', 'email', 'max:254'],
             'weight_grams' => ['required', 'integer', 'min:1', 'max:1000000'],
             'parcel_type' => ['required', Rule::in(array_keys(config('speedypackage.parcel_types')))],

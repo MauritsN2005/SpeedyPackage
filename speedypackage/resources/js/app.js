@@ -1,3 +1,5 @@
+import { initializeParcelScanner } from './scanner';
+
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
 
 for (const section of document.querySelectorAll('[data-address-fields]')) {
@@ -87,4 +89,30 @@ for (const form of document.querySelectorAll('[data-registration]')) {
             section.querySelector('[data-find-address]').focus();
         }
     });
+}
+
+document.querySelectorAll('[data-scanner]').forEach(initializeParcelScanner);
+
+for (const form of document.querySelectorAll('[data-process]')) {
+    const outcome = form.querySelector('[data-delivery-outcome]');
+    const neighbours = form.querySelector('[data-neighbour-details]');
+    if (outcome && neighbours) {
+        const update = () => {
+            neighbours.hidden = outcome.value !== 'buren';
+            neighbours.querySelector('input').required = !neighbours.hidden;
+        };
+        outcome.addEventListener('change', update);
+        update();
+    }
+}
+
+for (const form of document.querySelectorAll('[data-account-settings]')) {
+    const role = form.querySelector('[data-account-role]');
+    const region = form.querySelector('[data-account-region]');
+    const update = () => {
+        region.hidden = role.value !== 'courier';
+        region.querySelector('select').required = !region.hidden;
+    };
+    role.addEventListener('change', update);
+    update();
 }

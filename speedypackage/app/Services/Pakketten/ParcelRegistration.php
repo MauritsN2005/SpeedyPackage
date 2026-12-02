@@ -6,6 +6,7 @@ use App\Models\Parcel;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ParcelRegistration
 {
@@ -17,12 +18,19 @@ class ParcelRegistration
 
     public function register(User $actor, array $input): Parcel
     {
+        $sender = $actor->registersForCustomer((bool) ($input['namens_klant'] ?? false))
+            ? User::query()->where('email', Str::lower($input['sender_email']))->withRole('customer')->where('is_active', true)->first()
+            : $actor;
+        if ($sender === null) {
+            throw ValidationException::withMessages(['sender_email' => 'Vul het e-mailadres van een actief klantaccount in.']);
+        }
+
         $senderAddress = $this->addresses->confirmed($actor, 'sender', $input);
         $recipientAddress = $this->addresses->confirmed($actor, 'recipient', $input);
-        $parcel = DB::transaction(function () use ($actor, $input, $senderAddress, $recipientAddress): Parcel {
+        $parcel = DB::transaction(function () use ($actor, $input, $sender, $senderAddress, $recipientAddress): Parcel {
             $parcel = Parcel::create([
                 'tracking_code' => $this->trackingCode(),
-                'sender_user_id' => $actor->id,
+                'sender_user_id' => $sender->id,
                 'sender_name' => $input['sender_name'],
                 'sender_street' => $senderAddress['street'],
                 'sender_house_number' => $senderAddress['house_number'],

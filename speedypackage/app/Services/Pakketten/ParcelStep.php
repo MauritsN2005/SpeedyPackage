@@ -14,22 +14,38 @@ enum ParcelStep: int
     case AtRegionalHub = 8;
     case Sorted = 9;
     case OutForDelivery = 10;
-    case Delivered = 11;
+    case OnTheWayToRecipient = 11;
+    case Delivered = 12;
+    case ReadyForBilling = 13;
 
     public function label(): string
     {
         return match ($this) {
             self::Registered => 'Pakket aangemeld',
-            self::Packing => 'Wordt ingepakt',
+            self::Packing => 'Pakket wordt ingepakt',
             self::ReadyForPickup => 'Klaar voor ophalen',
-            self::PickedUp => 'Opgehaald door de koerier',
-            self::AtDepot => 'Ontvangen in het distributiecentrum',
-            self::Sorting => 'Wordt gesorteerd',
-            self::ProvincialTransport => 'In transport naar de provincie',
-            self::AtRegionalHub => 'Aangekomen bij het provinciale verzamelpunt',
-            self::Sorted => 'Gesorteerd en klaar voor bezorging',
-            self::OutForDelivery => 'Onderweg met de koerier',
-            self::Delivered => 'Afgeleverd',
+            self::PickedUp => 'Opgehaald door koerier',
+            self::AtDepot => 'Aangekomen bij distributiecentrum',
+            self::Sorting => 'Pakket wordt gesorteerd',
+            self::ProvincialTransport => 'Onderweg naar provinciaal verzamelpunt',
+            self::AtRegionalHub => 'Aangekomen bij provinciaal verzamelpunt',
+            self::Sorted => 'Klaar voor bezorging',
+            self::OutForDelivery => 'Meegegeven aan chauffeur',
+            self::OnTheWayToRecipient => 'Onderweg naar ontvanger',
+            self::Delivered => 'Pakket afgeleverd',
+            self::ReadyForBilling => 'Pakket kan gefactureerd worden',
+        };
+    }
+
+    public function stage(): ?int
+    {
+        return match ($this) {
+            self::Registered => 1,
+            self::AtDepot => 2,
+            self::Sorted => 3,
+            self::OutForDelivery => 4,
+            self::Delivered => 5,
+            default => null,
         };
     }
 
@@ -41,6 +57,26 @@ enum ParcelStep: int
             3 => self::Sorted,
             4 => self::OutForDelivery,
             5 => self::Delivered,
+        };
+    }
+
+    public function next(bool $hasDetails): ?self
+    {
+        if ($this === self::Delivered || $this === self::ReadyForBilling) {
+            return null;
+        }
+
+        if ($hasDetails) {
+            return self::from($this->value + 1);
+        }
+
+        return match ($this) {
+            self::Registered => self::AtDepot,
+            self::AtDepot => self::Sorted,
+            self::Sorted => self::OutForDelivery,
+            self::OutForDelivery => self::OnTheWayToRecipient,
+            self::OnTheWayToRecipient => self::Delivered,
+            default => null,
         };
     }
 }

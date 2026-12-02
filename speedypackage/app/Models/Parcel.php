@@ -58,6 +58,11 @@ class Parcel extends Model
         return $this->hasOne(ParcelEvent::class)->ofMany('stage', 'max');
     }
 
+    public function handoff(): HasOne
+    {
+        return $this->hasOne(ParcelEvent::class)->where('stage', 4);
+    }
+
     public function displayCode(): string
     {
         return implode(' ', str_split($this->tracking_code, 4));

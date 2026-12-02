@@ -39,10 +39,12 @@ class FortifyServiceProvider extends ServiceProvider
             ->line('Bevestig je e-mailadres om je SpeedyPackage-account te openen.')
             ->action('E-mailadres bevestigen', $url));
         ResetPassword::toMailUsing(fn (User $user, string $token) => (new MailMessage)
-            ->subject('Nieuw wachtwoord kiezen voor SpeedyPackage')
+            ->subject($user->hasVerifiedEmail() ? 'Nieuw wachtwoord kiezen voor SpeedyPackage' : 'Stel je SpeedyPackage-account in')
             ->greeting('Hallo '.$user->name)
-            ->line('Gebruik de link om een nieuw wachtwoord te kiezen.')
-            ->action('Nieuw wachtwoord kiezen', route('password.reset', ['token' => $token, 'email' => $user->email])));
+            ->line($user->hasVerifiedEmail()
+                ? 'Gebruik de link om een nieuw wachtwoord te kiezen.'
+                : 'Kies een wachtwoord via deze link om tegelijk je e-mailadres te bevestigen.')
+            ->action('Wachtwoord kiezen', route('password.reset', ['token' => $token, 'email' => $user->email])));
 
         Fortify::authenticateUsing(function (Request $request): ?User {
             $request->merge(['remember' => false]);
