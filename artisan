@@ -1,0 +1,18 @@
+#!/usr/bin/env php
+<?php
+
+use Illuminate\Foundation\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+define('LARAVEL_START', microtime(true));
+
+// Composer laadt de klassen die nodig zijn voor de terminalcommando's.
+require __DIR__.'/vendor/autoload.php';
+
+// Start Laravel en geef het ingetypte Artisan-commando door.
+/** @var Application $app */
+$app = require_once __DIR__.'/bootstrap/app.php';
+
+$status = $app->handleCommand(new ArgvInput);
+
+exit($status);
